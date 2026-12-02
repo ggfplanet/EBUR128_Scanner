@@ -69,7 +69,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -83,7 +83,7 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     name='EBU R 128 Scanner',
 )
@@ -96,12 +96,12 @@ app = BUNDLE(
         'CFBundleName': 'EBU R 128 Scanner',
         'CFBundleDisplayName': 'EBU R 128 Scanner',
         'CFBundleIdentifier': 'de.ggfplanet.ebur128scanner',
-        'CFBundleVersion': '1.6.0',
-        'CFBundleShortVersionString': '1.6.0',
+        'CFBundleVersion': '1.6.1',
+        'CFBundleShortVersionString': '1.6.1',
         'NSHighResolutionCapable': True,
         'NSRequiresAquaSystemAppearance': False,
         'CFBundlePackageType': 'APPL',
         'CFBundleSignature': '????',
-        'LSMinimumSystemVersion': '12.0',
+        'LSMinimumSystemVersion': '14.0',
     }
 )

@@ -17,7 +17,7 @@
 
 ---
 
-**EBU R 128 Scanner** measures the loudness of audio and video files according to **EBU Tech 3341 / 3342** and **ITU-R BS.1770**, calculating the exact gain adjustment in `dB` required to hit the **-23.0 LUFS** broadcast target. It clusters all True-Peak exceedances (`> -1.0 dBTP`) into timecoded events, plots the Short-Term loudness curve over time, and exports print-ready A4 PDF reports or plain-text summaries to the clipboard.
+**EBU R 128 Scanner** measures the loudness of audio and video files according to **EBU Tech 3341 / 3342** and **ITU-R BS.1770**, calculating the exact gain adjustment in `dB` required to hit the **-23.0 LUFS** broadcast target. It clusters all True-Peak exceedances (`> -1.0 dBTP`) into timecoded events, plots the Short-Term loudness curve over time, and exports print-ready A4 PDF reports.
 
 ## Table of Contents
 
@@ -93,13 +93,13 @@ curl -fsSL https://ggfplanet.de/ebur128scanner/install-linux.sh | bash
 
 | Component | Technology | Purpose |
 | --------- | ---------- | ------- |
-| **Language** | Python 3.10+ | Application & audio analysis orchestration |
-| **GUI Framework** | PySide6 `6.7.0` (`QtWidgets`, `QtGui`, `QtSvg`) | Native cross-platform dark UI & 300 DPI PDF generation (`QPdfWriter`) |
+| **Language** | Python 3.12+ | Application & audio analysis orchestration |
+| **GUI Framework** | PySide6 `6.12.1` (`QtWidgets`, `QtGui`, `QtSvg`) | Native cross-platform dark UI & 300 DPI PDF generation (`QPdfWriter`) |
 | **Media Engine** | Static `FFmpeg` / `FFprobe` (`ebur128=peak=true`) | Stream inspection & EBU R 128 / ITU-R BS.1770 measurement |
 | **Plotting** | `matplotlib` (`FigureCanvasQTAgg` & `FigureCanvasAgg`) | Live Short-Term curve in UI & 300 DPI chart rendering for PDF reports |
 | **Typography** | `Plus Jakarta Sans` & `JetBrains Mono` (SIL OFL 1.1) | Embedded variable fonts across Qt UI, Matplotlib charts, and PDFs |
 | **Icons** | Rune Icons (Apache-2.0) | Monochrome 24×24 SVG vector icons with HiDPI support |
-| **Packaging & CI** | PyInstaller `6.4.0` + GitHub Actions | Standalone bundles for macOS (`arm64`), Windows (`x64`), Linux (`x64` / `arm64`) |
+| **Packaging & CI** | PyInstaller `6.22.3` + GitHub Actions | Standalone bundles for macOS (`arm64`), Windows (`x64`), Linux (`x64` / `arm64`) |
 
 ---
 
@@ -150,7 +150,7 @@ curl -fsSL https://ggfplanet.de/ebur128scanner/install-linux.sh | bash
 
 ### Prerequisites
 
-- **Python 3.10+** (including `venv` and `pip`)
+- **Python 3.12+** (including `venv` and `pip`)
 - **macOS / Windows:** No extra system libraries needed.
 - **Linux (Debian / Ubuntu / Raspberry Pi OS):** Install Qt6 X11/Wayland runtime libraries before running GUI or tests:
   ```bash
@@ -228,13 +228,14 @@ python download_ffmpeg_mac.py
 pyinstaller --noconfirm "EBU R 128 Scanner.spec"
 ```
 
-The bundle is generated in `dist/EBU R 128 Scanner.app` (`bundle_identifier`: `de.ggfplanet.ebur128scanner`, `LSMinimumSystemVersion`: `12.0`).
+The bundle is generated in `dist/EBU R 128 Scanner.app` (`bundle_identifier`: `de.ggfplanet.ebur128scanner`, `LSMinimumSystemVersion`: `14.0`).
 
 ### Automated CI Builds (Windows & Linux)
 
 Pushes to `main` or manual `workflow_dispatch` triggers execute [`.github/workflows/build.yml`](.github/workflows/build.yml):
 - **`build-windows` (`windows-latest`):** Runs unit tests, downloads static Win64 FFmpeg builds, and packages a `--onedir` PyInstaller bundle.
-- **`build-linux-x64` & `build-linux-arm64`:** Build inside `python:3.10-bullseye` containers (glibc 2.31 baseline) to ensure compatibility across Ubuntu, Debian 12+, and Raspberry Pi OS Bookworm, preserving symlinks and stripping conflicting system C++/GPU shared libraries before zipping.
+- **`build-linux-x64`:** Builds inside `python:3.12-bookworm` container (glibc 2.36 baseline), preserving symlinks and stripping conflicting system C++/GPU shared libraries before zipping.
+- **`build-linux-arm64`:** Builds on `ubuntu-24.04-arm` (Python 3.12, glibc 2.39 baseline for Qt 6.12 ARM64 wheels), preserving symlinks and stripping conflicting system C++/GPU shared libraries before zipping.
 
 ---
 

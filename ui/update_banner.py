@@ -6,9 +6,9 @@ und ermöglicht ein 1-Klick Terminal In-Place Update (macOS) bzw. Browser-Weiter
 
 import sys
 from PySide6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QMessageBox
+    QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QMessageBox, QSizePolicy
 )
-from PySide6.QtCore import QUrl, QSize
+from PySide6.QtCore import QUrl, QSize, Qt
 from PySide6.QtGui import QDesktopServices
 from ui.i18n import tr
 from ui.icon_helper import get_rune_icon
@@ -54,14 +54,16 @@ class UpdateBanner(QWidget):
         # Icon / Emoji
         icon_label = QLabel("✨")
         icon_label.setStyleSheet("font-size: 16px;")
-        layout.addWidget(icon_label)
+        icon_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        layout.addWidget(icon_label, alignment=Qt.AlignmentFlag.AlignVCenter)
 
-        # Textbereich (Titel + Release-Notes Vorschau)
+        # Textbereich (Titel + Release-Notes Vorschau + Update-Status)
         text_layout = QVBoxLayout()
         text_layout.setSpacing(2)
 
         self.title_label = QLabel()
         self.title_label.setStyleSheet("color: #F2F2F7; font-weight: bold; font-size: 12px;")
+        self.title_label.setWordWrap(True)
         text_layout.addWidget(self.title_label)
 
         self.notes_label = QLabel()
@@ -69,19 +71,21 @@ class UpdateBanner(QWidget):
         self.notes_label.setWordWrap(True)
         text_layout.addWidget(self.notes_label)
 
-        layout.addLayout(text_layout, stretch=1)
-
-        # Ladehinweis während des In-Place Updates auf macOS
+        # Ladehinweis während des In-Place Updates auf macOS (unter den Release Notes, mit Zeilenumbruch)
         self.updating_label = QLabel()
-        self.updating_label.setStyleSheet("color: #00FF8B; font-size: 11px; font-weight: bold; padding: 0 6px;")
+        self.updating_label.setStyleSheet("color: #00FF8B; font-size: 11px; font-weight: bold; padding-top: 2px;")
+        self.updating_label.setWordWrap(True)
         self.updating_label.hide()
-        layout.addWidget(self.updating_label)
+        text_layout.addWidget(self.updating_label)
+
+        layout.addLayout(text_layout, stretch=1)
 
         # "⚡ Jetzt aktualisieren" Button (Rune Icon: zap)
         self.download_btn = QPushButton()
         self.download_btn.setIcon(get_rune_icon("zap", normal_color="#1C1C1E", active_color="#1C1C1E", size=14))
         self.download_btn.setIconSize(QSize(14, 14))
         self.download_btn.setFixedHeight(28)
+        self.download_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.download_btn.setStyleSheet("""
             QPushButton {
                 background-color: #00FF8B;
@@ -97,13 +101,14 @@ class UpdateBanner(QWidget):
             }
         """)
         self.download_btn.clicked.connect(self._on_update_clicked)
-        layout.addWidget(self.download_btn)
+        layout.addWidget(self.download_btn, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         # Dismiss / Schließen Button (Rune Icon: close)
         self.dismiss_btn = QPushButton()
         self.dismiss_btn.setIcon(get_rune_icon("close", normal_color="#AEAEB2", active_color="#F2F2F7", size=14))
         self.dismiss_btn.setIconSize(QSize(14, 14))
         self.dismiss_btn.setFixedSize(24, 24)
+        self.dismiss_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.dismiss_btn.setStyleSheet("""
             QPushButton {
                 background: transparent;
@@ -115,7 +120,7 @@ class UpdateBanner(QWidget):
             }
         """)
         self.dismiss_btn.clicked.connect(self.hide)
-        layout.addWidget(self.dismiss_btn)
+        layout.addWidget(self.dismiss_btn, alignment=Qt.AlignmentFlag.AlignVCenter)
 
     def set_update_info(self, info: dict):
         """
