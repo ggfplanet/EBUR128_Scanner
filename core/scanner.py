@@ -24,7 +24,12 @@ def get_audio_streams(file_path: str) -> list[dict[str, Any]]:
     if hasattr(subprocess, 'CREATE_NO_WINDOW'):
         creation_flags = subprocess.CREATE_NO_WINDOW
     
-    output = subprocess.check_output(cmd, stderr=subprocess.STDOUT, creationflags=creation_flags)
+    output = subprocess.check_output(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=creation_flags,
+    )
     data = json.loads(output)
 
     fmt_dur: float | None = None

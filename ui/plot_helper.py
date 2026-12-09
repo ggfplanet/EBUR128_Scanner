@@ -88,7 +88,6 @@ def render_print_chart_image(
     ax = fig.subplots()
     ax.set_facecolor("#FAFBFC")
 
-    ax.axhspan(-24.0, -22.0, color="#22C55E", alpha=0.10, zorder=1, label=tr("report_legend_tolerance"))
     ax.axhline(y=-23.0, color="#16A34A", linestyle="--", linewidth=1.0, alpha=0.85, zorder=2, label=tr("legend_target"))
     ax.plot(times, loudness, color="#2563EB", linewidth=1.15, zorder=3, label=tr("legend_s"))
     ax.fill_between(times, loudness, -60.0, color="#2563EB", alpha=0.06, zorder=2)

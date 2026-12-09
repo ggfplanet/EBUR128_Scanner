@@ -1,8 +1,10 @@
+import sys
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, 
     QCheckBox, QScrollArea, QComboBox, QMessageBox, QWidget
 )
 from PySide6.QtCore import Qt
+from core.update_service import open_external_url
 from ui.i18n import tr, get_current_lang, set_current_lang, VERSION
 
 def format_channel_label(ch):
@@ -253,7 +255,10 @@ class InfoDialog(QDialog):
             f"</table>"
         )
         c_body.setWordWrap(True)
-        c_body.setOpenExternalLinks(True)
+        use_clean_linux_links = sys.platform.startswith("linux") and getattr(sys, "frozen", False)
+        c_body.setOpenExternalLinks(not use_clean_linux_links)
+        if use_clean_linux_links:
+            c_body.linkActivated.connect(open_external_url)
         c_body.setTextInteractionFlags(Qt.TextBrowserInteraction)
         c_layout.addWidget(c_body)
         layout.addWidget(creator_box)
@@ -281,7 +286,9 @@ class InfoDialog(QDialog):
             f"{tr('info_icons_credits')}"
         )
         cr_body.setWordWrap(True)
-        cr_body.setOpenExternalLinks(True)
+        cr_body.setOpenExternalLinks(not use_clean_linux_links)
+        if use_clean_linux_links:
+            cr_body.linkActivated.connect(open_external_url)
         cr_body.setTextInteractionFlags(Qt.TextBrowserInteraction)
         cr_body.setStyleSheet("font-size: 12px; line-height: 1.45;")
         cr_layout.addWidget(cr_body)

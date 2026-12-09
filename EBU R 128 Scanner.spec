@@ -44,7 +44,7 @@ UNWANTED_QT = (
     'QtVirtualKeyboard', 'virtualkeyboard',
     'QtSql', 'QtTest', 'QtMultimedia', 'QtLocation', 'QtPositioning',
     'QtSensors', 'QtBluetooth', 'QtNfc', 'QtCharts', 'Qt3D',
-    'QtGamepad', 'QtPdf', 'QtDataVisualization', 'QtRemoteObjects',
+    'QtGamepad', 'QtPdf', 'libqpdf', 'QtDataVisualization', 'QtRemoteObjects',
     'QtScxml', 'QtWebChannel', 'QtWebSockets', 'QtWebView',
 )
 
@@ -96,12 +96,12 @@ app = BUNDLE(
         'CFBundleName': 'EBU R 128 Scanner',
         'CFBundleDisplayName': 'EBU R 128 Scanner',
         'CFBundleIdentifier': 'de.ggfplanet.ebur128scanner',
-        'CFBundleVersion': '1.6.1',
-        'CFBundleShortVersionString': '1.6.1',
+        'CFBundleVersion': '1.6.2',
+        'CFBundleShortVersionString': '1.6.2',
         'NSHighResolutionCapable': True,
         'NSRequiresAquaSystemAppearance': False,
         'CFBundlePackageType': 'APPL',
         'CFBundleSignature': '????',
-        'LSMinimumSystemVersion': '14.0',
+        'LSMinimumSystemVersion': '26.0',
     }
 )

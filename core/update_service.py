@@ -7,9 +7,11 @@ und unterstützt das 1-Klick Terminal In-Place Update auf macOS sowie Web-Redire
 """
 
 import json
+import os
 import platform
 import re
 import subprocess
+import sys
 import tempfile
 import urllib.request
 import urllib.error
@@ -47,6 +49,49 @@ def sanitize_download_url(url: str | None) -> str:
     if isinstance(url, str) and url.strip().startswith("https://ggfplanet.de/"):
         return url.strip()
     return DEFAULT_DOWNLOAD_URL
+
+
+def get_clean_subprocess_env() -> dict[str, str]:
+    """
+    Stellt unter Linux im PyInstaller-Bundle die ursprüngliche System-Umgebung
+    wieder her, damit gestartete System-Binaries (Terminals, xdg-open, Browser)
+    nicht die gebündelten Shared Libraries aus _internal/ laden.
+    """
+    env = os.environ.copy()
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+        orig_ld = env.get("LD_LIBRARY_PATH_ORIG")
+        if orig_ld:
+            env["LD_LIBRARY_PATH"] = orig_ld
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+
+        meipass = getattr(sys, "_MEIPASS", "")
+        for var in ("QT_PLUGIN_PATH", "QML2_IMPORT_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH"):
+            val = env.get(var, "")
+            if meipass and meipass in val:
+                env.pop(var, None)
+    return env
+
+
+def open_external_url(url: str) -> bool:
+    """
+    Öffnet eine URL im Standardbrowser und bereinigt im Linux-PyInstaller-Bundle
+    zuvor LD_LIBRARY_PATH, damit xdg-open/Browser nicht gegen _internal/ linken.
+    """
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False) and shutil.which("xdg-open"):
+        try:
+            subprocess.Popen(
+                ["xdg-open", url],
+                env=get_clean_subprocess_env(),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+        except Exception:
+            pass
+    webbrowser.open(url)
+    return True
 
 
 def is_newer_version(remote_version: str, current_version: str) -> bool:
@@ -205,27 +250,71 @@ rm -f "{script_path}"
             subprocess.Popen(["/usr/bin/open", "-a", "Terminal", str(script_path)])
             return True
         except Exception:
-            webbrowser.open(safe_url)
+            open_external_url(safe_url)
             return False
     elif system == "linux":
         install_cmd = (cmd or DEFAULT_LINUX_INSTALL_CMD).strip()
         if not is_trusted_install_cmd(install_cmd):
             return False
-        terminal_candidates = ["x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "alacritty", "kitty", "xterm"]
+        try:
+            from ui.i18n import tr
+            press_enter = tr("update_press_enter").replace("'", "'\\''")
+        except Exception:
+            press_enter = "Druecke Enter zum Schliessen... "
+
+        script_path = Path(tempfile.gettempdir()) / "ebur128scanner_update.sh"
+        script_content = f"""#!/bin/bash
+clear
+echo "=================================================="
+echo "  EBU R 128 Scanner In-Place Update..."
+echo "=================================================="
+echo ""
+if {install_cmd}; then
+    echo ""
+    echo "=================================================="
+    echo "  Update erfolgreich abgeschlossen."
+    echo "=================================================="
+else
+    EXIT_CODE=$?
+    echo ""
+    echo "=================================================="
+    echo "  Update fehlgeschlagen (Fehlercode $EXIT_CODE)."
+    echo "=================================================="
+fi
+echo ""
+printf '%s' '{press_enter}'
+read -r dummy || true
+rm -f "{script_path}"
+"""
+        try:
+            script_path.write_text(script_content, encoding="utf-8")
+            script_path.chmod(0o755)
+        except Exception:
+            open_external_url(safe_url)
+            return False
+
+        clean_env = get_clean_subprocess_env()
+        terminal_candidates = [
+            "x-terminal-emulator", "kgx", "ptyxis", "gnome-terminal",
+            "konsole", "xfce4-terminal", "lxterminal", "mate-terminal",
+            "alacritty", "kitty", "foot", "xterm",
+        ]
         for term in terminal_candidates:
             if shutil.which(term):
                 try:
-                    term_cmd = f"{install_cmd}; echo ''; printf '%s' 'Druecke Enter zum Schliessen... '; read -r dummy"
-                    if term in ("gnome-terminal", "xfce4-terminal"):
-                        subprocess.Popen([term, "--", "bash", "-c", term_cmd])
+                    if term in ("gnome-terminal", "kgx", "ptyxis", "xfce4-terminal"):
+                        argv = [term, "--", str(script_path)]
+                    elif term in ("kitty", "foot"):
+                        argv = [term, str(script_path)]
                     else:
-                        subprocess.Popen([term, "-e", "bash", "-c", term_cmd])
+                        argv = [term, "-e", str(script_path)]
+                    subprocess.Popen(argv, env=clean_env)
                     return True
                 except Exception:
                     pass
-        webbrowser.open(safe_url)
+        open_external_url(safe_url)
         return True
     else:
         # Windows / andere Systeme: Offizielle Landingpage im Browser öffnen
-        webbrowser.open(safe_url)
+        open_external_url(safe_url)
         return True

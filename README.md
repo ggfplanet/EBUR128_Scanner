@@ -53,17 +53,17 @@
 
 Install or update with a single terminal command (automatically clears macOS Gatekeeper / Windows SmartScreen flags and creates desktop/menu entries):
 
-### 🍏 macOS (Apple Silicon / arm64)
+### 🍏 macOS (Apple Silicon / arm64, macOS 26+)
 ```bash
 curl -fsSL https://ggfplanet.de/ebur128scanner/install.sh | bash
 ```
 
-### 🪟 Windows (64-bit PowerShell)
+### 🪟 Windows (Windows 10/11 64-bit PowerShell)
 ```powershell
 irm https://ggfplanet.de/ebur128scanner/install.ps1 | iex
 ```
 
-### 🐧 Linux (x64 & ARM64)
+### 🐧 Linux (x64 glibc ≥ 2.36 & ARM64 glibc ≥ 2.38)
 ```bash
 curl -fsSL https://ggfplanet.de/ebur128scanner/install-linux.sh | bash
 ```
@@ -75,11 +75,11 @@ curl -fsSL https://ggfplanet.de/ebur128scanner/install-linux.sh | bash
 
 - **🍏 macOS:**
   ```bash
-  rm -rf "/Applications/EBU R 128 Scanner.app" ~/Library/Application\ Support/EBU\ R\ 128\ Scanner
+  rm -rf "/Applications/EBU R 128 Scanner.app" ~/Library/Preferences/com.ggfplanet.EBUR128Scanner.plist
   ```
 - **🪟 Windows (PowerShell):**
   ```powershell
-  Stop-Process -Name EBUR128Scanner -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPPDATA\Programs\EBUR128Scanner", "$HOME\Desktop\EBU R 128 Scanner.lnk", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\EBU R 128 Scanner.lnk" -Recurse -Force -ErrorAction SilentlyContinue
+  Stop-Process -Name EBUR128Scanner -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPPDATA\Programs\EBUR128Scanner", "$([Environment]::GetFolderPath('Desktop'))\EBU R 128 Scanner.lnk", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\EBU R 128 Scanner.lnk" -Recurse -Force -ErrorAction SilentlyContinue
   ```
 - **🐧 Linux:**
   ```bash
@@ -228,7 +228,7 @@ python download_ffmpeg_mac.py
 pyinstaller --noconfirm "EBU R 128 Scanner.spec"
 ```
 
-The bundle is generated in `dist/EBU R 128 Scanner.app` (`bundle_identifier`: `de.ggfplanet.ebur128scanner`, `LSMinimumSystemVersion`: `14.0`).
+The bundle is generated in `dist/EBU R 128 Scanner.app` (`bundle_identifier`: `de.ggfplanet.ebur128scanner`, `LSMinimumSystemVersion`: `26.0`).
 
 ### Automated CI Builds (Windows & Linux)
 

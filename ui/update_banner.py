@@ -14,6 +14,7 @@ from ui.i18n import tr
 from ui.icon_helper import get_rune_icon
 from core.update_service import (
     execute_terminal_update,
+    open_external_url,
     sanitize_download_url,
     DEFAULT_DOWNLOAD_URL,
     DEFAULT_MAC_INSTALL_CMD,
@@ -181,7 +182,10 @@ class UpdateBanner(QWidget):
             tr("update_blocked_title"),
             tr("update_blocked_msg", DEFAULT_DOWNLOAD_URL),
         )
-        QDesktopServices.openUrl(QUrl(DEFAULT_DOWNLOAD_URL))
+        if sys.platform.startswith("linux"):
+            open_external_url(DEFAULT_DOWNLOAD_URL)
+        else:
+            QDesktopServices.openUrl(QUrl(DEFAULT_DOWNLOAD_URL))
 
     def _on_update_clicked(self):
         """
@@ -198,6 +202,10 @@ class UpdateBanner(QWidget):
             if not execute_terminal_update(self.mac_install_cmd, safe_url):
                 self._handle_blocked_update()
         elif sys.platform.startswith("linux"):
+            self.is_updating = True
+            self.download_btn.hide()
+            self.updating_label.setText(tr("update_running"))
+            self.updating_label.show()
             if not execute_terminal_update(self.linux_install_cmd, safe_url):
                 self._handle_blocked_update()
         else:

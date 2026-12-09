@@ -1,6 +1,7 @@
 import sys
 import threading
 import os
+import html
 import importlib.util
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -349,6 +350,7 @@ class MainWindow(QMainWindow):
             self.status_label.setText(text)
 
     def start_analysis_flow(self):
+        self.cancel_event.clear()
         self.total_duration = None
         self.analyzed_streams = []
         self.selected_stream_indices = []
@@ -361,13 +363,16 @@ class MainWindow(QMainWindow):
             streams = get_audio_streams(self.current_file)
             self.signals.finished_probe.emit(streams)
         except Exception as e:
-            self.signals.error.emit(format_user_error(e))
+            if not self.cancel_event.is_set() and not self._closing:
+                self.signals.error.emit(format_user_error(e))
 
     def on_error(self, message):
         self.set_loading(False, "")
         QMessageBox.critical(self, tr("error"), message)
 
     def on_probe_done(self, streams):
+        if self.cancel_event.is_set() or self._closing:
+            return
         if not streams:
             self.on_error(tr("no_audio"))
             return
@@ -513,7 +518,7 @@ class MainWindow(QMainWindow):
         self.tp_label.setText(f"True Peak (Max): <span style='font-family: \"JetBrains Mono\", monospace; font-weight: 600; color: #F2F2F7;'>{tp_str}</span>")
         filename = os.path.basename(self.current_file) if self.current_file else "N/A"
         file_prefix = tr("file_label", "").split(":")[0] + ":"
-        self.file_label.setText(f"{file_prefix} <span style='font-family: \"JetBrains Mono\", monospace; color: #AEAEB2;'>{filename}</span>")
+        self.file_label.setText(f"{file_prefix} <span style='font-family: \"JetBrains Mono\", monospace; color: #AEAEB2;'>{html.escape(filename)}</span>")
 
         # Update Plot
         if MATPLOTLIB_AVAILABLE:
@@ -585,4 +590,8 @@ def run_app():
     
     window = MainWindow()
     window.show()
+    cli_files = [a for a in app.arguments()[1:] if os.path.isfile(a)]
+    if cli_files:
+        window.current_file = cli_files[0]
+        QTimer.singleShot(0, window.start_analysis_flow)
     sys.exit(app.exec())

@@ -28,7 +28,7 @@ jobs:
         python download_ffmpeg_win.py
     - name: Build with PyInstaller
       run: |
-        pyinstaller --noconfirm --noupx --onedir --windowed --icon="assets/icon.ico" --add-data "assets;assets" --add-data "LICENSE;." --add-binary "ffmpeg.exe;." --add-binary "ffprobe.exe;." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --name "EBUR128Scanner" main.py
+        pyinstaller --noconfirm --noupx --onedir --windowed --icon="assets/icon.ico" --add-data "assets;assets" --add-data "LICENSE;." --add-binary "ffmpeg.exe;." --add-binary "ffprobe.exe;." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtSql --exclude-module PySide6.QtXml --exclude-module PySide6.QtTest --exclude-module PySide6.QtBluetooth --exclude-module PySide6.QtNfc --exclude-module PySide6.QtMultimedia --exclude-module PySide6.QtPositioning --exclude-module PySide6.QtLocation --exclude-module PySide6.QtSensors --exclude-module PySide6.QtSerialPort --exclude-module PySide6.QtPdf --name "EBUR128Scanner" main.py
     - name: Upload Windows Build Artifact
       uses: actions/upload-artifact@v4
       with:
@@ -58,7 +58,7 @@ jobs:
         python download_ffmpeg_linux.py --arch=x64
     - name: Build with PyInstaller
       run: |
-        pyinstaller --noconfirm --noupx --onedir --windowed --add-data "assets:assets" --add-data "LICENSE:." --add-binary "ffmpeg:." --add-binary "ffprobe:." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --name "EBUR128Scanner" main.py
+        pyinstaller --noconfirm --noupx --onedir --windowed --add-data "assets:assets" --add-data "LICENSE:." --add-binary "ffmpeg:." --add-binary "ffprobe:." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtSql --exclude-module PySide6.QtXml --exclude-module PySide6.QtTest --exclude-module PySide6.QtBluetooth --exclude-module PySide6.QtNfc --exclude-module PySide6.QtMultimedia --exclude-module PySide6.QtPositioning --exclude-module PySide6.QtLocation --exclude-module PySide6.QtSensors --exclude-module PySide6.QtSerialPort --exclude-module PySide6.QtPdf --name "EBUR128Scanner" main.py
     - name: Package Linux x64 Bundle (preserving symlinks & host GPU compatibility)
       run: |
         cp assets/EBUR128_scanner_icon-macOS-Default-1024x1024@1x.png dist/EBUR128Scanner/icon.png
@@ -97,7 +97,7 @@ jobs:
         python download_ffmpeg_linux.py --arch=arm64
     - name: Build with PyInstaller
       run: |
-        pyinstaller --noconfirm --noupx --onedir --windowed --add-data "assets:assets" --add-data "LICENSE:." --add-binary "ffmpeg:." --add-binary "ffprobe:." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --name "EBUR128Scanner" main.py
+        pyinstaller --noconfirm --noupx --onedir --windowed --add-data "assets:assets" --add-data "LICENSE:." --add-binary "ffmpeg:." --add-binary "ffprobe:." --exclude-module tkinter --exclude-module matplotlib.backends.backend_tkagg --exclude-module matplotlib.backends.backend_wxagg --exclude-module matplotlib.backends.backend_gtk3agg --exclude-module matplotlib.backends.backend_gtk4agg --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtSql --exclude-module PySide6.QtXml --exclude-module PySide6.QtTest --exclude-module PySide6.QtBluetooth --exclude-module PySide6.QtNfc --exclude-module PySide6.QtMultimedia --exclude-module PySide6.QtPositioning --exclude-module PySide6.QtLocation --exclude-module PySide6.QtSensors --exclude-module PySide6.QtSerialPort --exclude-module PySide6.QtPdf --name "EBUR128Scanner" main.py
     - name: Package Linux arm64 Bundle (preserving symlinks & host GPU compatibility)
       run: |
         cp assets/EBUR128_scanner_icon-macOS-Default-1024x1024@1x.png dist/EBUR128Scanner/icon.png

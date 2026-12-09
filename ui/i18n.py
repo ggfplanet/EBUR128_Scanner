@@ -1,4 +1,4 @@
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 
 TRANSLATIONS = {
     "de": {
@@ -71,6 +71,7 @@ TRANSLATIONS = {
         "update_btn_tooltip_mac": "Öffnet die Konsole, aktualisiert die App und beendet dieses Fenster.",
         "update_btn_tooltip_win": "Öffnet die Webseite im Browser zum Herunterladen des Updates.",
         "update_running": "⏳ Update läuft... App schließt gleich automatisch.",
+        "update_press_enter": "Drücke Enter zum Schließen... ",
         "update_dismiss": "Schließen",
         "update_blocked_title": "Automatisches Update blockiert",
         "update_blocked_msg": "Der automatische Update-Befehl wurde aus Sicherheitsgründen blockiert.\n\nBitte lade die aktuelle Version direkt auf der offiziellen Webseite herunter:\n{}",
@@ -117,7 +118,6 @@ TRANSLATIONS = {
         "report_clipboard_measurements": "Messergebnisse (Ziel: -23,0 LUFS / Max. -1,0 dBTP)",
         "report_clipboard_status": "Status",
         "report_clipboard_footer": "Erstellt mit {} v{} ({})",
-        "report_legend_tolerance": "Toleranz (±1 LU)",
     },
     "en": {
         "app_title": "EBU R 128 Scanner",
@@ -189,6 +189,7 @@ TRANSLATIONS = {
         "update_btn_tooltip_mac": "Opens Terminal, updates the app in-place, and closes this window.",
         "update_btn_tooltip_win": "Opens the website in your browser to download the update.",
         "update_running": "⏳ Updating... App will close automatically.",
+        "update_press_enter": "Press Enter to close... ",
         "update_dismiss": "Dismiss",
         "update_blocked_title": "Automatic Update Blocked",
         "update_blocked_msg": "The automatic update command was blocked for security reasons.\n\nPlease download the latest version directly from the official website:\n{}",
@@ -235,7 +236,6 @@ TRANSLATIONS = {
         "report_clipboard_measurements": "Measurements (Target: -23.0 LUFS / Max. -1.0 dBTP)",
         "report_clipboard_status": "Status",
         "report_clipboard_footer": "Generated with {} v{} ({})",
-        "report_legend_tolerance": "Tolerance (±1 LU)",
     }
 }
 

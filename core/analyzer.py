@@ -147,6 +147,8 @@ def analyze_loudness(
 
     process: subprocess.Popen[str] = subprocess.Popen(
         cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         universal_newlines=True,
         encoding="utf-8",

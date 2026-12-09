@@ -79,6 +79,28 @@ class TestUIPaletteAndGain(unittest.TestCase):
     def test_accept_drops_enabled(self):
         self.assertTrue(self.window.acceptDrops())
 
+    def test_file_label_escapes_html_characters(self):
+        self.window.current_file = "/tmp/Mix & Master <Final>.wav"
+        result = {
+            "Gain": 0.0,
+            "I": -23.0,
+            "LRA": 4.0,
+            "Peak": -2.0,
+            "Peak_Events": [],
+            "Time_Points": [],
+            "Loudness_Values": [],
+            "Peak_Exceedances": [],
+        }
+        self.window._display_result(result)
+        label_html = self.window.file_label.text()
+        self.assertIn("Mix &amp; Master &lt;Final&gt;.wav", label_html)
+
+    def test_on_probe_done_ignores_when_cancelled(self):
+        self.window.cancel_event.set()
+        streams = [{"index": 0, "audio_index": 0, "channels": 2, "codec_name": "pcm_s16le"}]
+        self.window.on_probe_done(streams)
+        self.assertEqual(self.window.analyzed_streams, [])
+
 
 if __name__ == "__main__":
     unittest.main()
